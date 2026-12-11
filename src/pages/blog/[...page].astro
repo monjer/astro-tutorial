@@ -1,0 +1,59 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import BlogPost from '@/components/BlogPost.astro';
+
+type Post = {
+    frontmatter: { title: string };
+    url: string;
+};
+
+export function getStaticPaths({ paginate }) {
+    const allPosts = Object.values(
+        import.meta.glob<Post>('@/pages/posts/*.md', { eager: true }),
+    );
+    const pages = paginate(allPosts, { pageSize: 2 });
+    const firstPage = pages[0];
+
+    return firstPage
+        ? [
+              ...pages,
+              {
+                  ...firstPage,
+                  params: { ...firstPage.params, page: '1' },
+              },
+          ]
+        : pages;
+}
+
+const { page } = Astro.props;
+const pageTitle = "博客";
+const pageDescription = "这是我的博客页面。";
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+    </head>
+    <body>
+        <Header />
+        <h1>我的 Astro 学习博客</h1>
+        <p>在这里，我将分享我的 Astro 学习之旅。</p>        
+        <ul>
+            {page.data.map((post: Post) => <BlogPost title={post.frontmatter.title} url={post.url} />)}
+        </ul>
+        <nav aria-label="分页">
+            {page.url.prev && <a href={page.url.prev}>上一页</a>}
+            <span>第 {page.currentPage} 页 / 共 {page.lastPage} 页</span>
+            {page.url.next && <a href={page.url.next}>下一页</a>}
+        </nav>
+        <Footer />
+    </body>
+</html>

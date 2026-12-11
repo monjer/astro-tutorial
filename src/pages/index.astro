@@ -1,23 +1,23 @@
 ---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Greeting from "../components/Greeting";
+
+import { getCollection } from "astro:content";
+const posts = await getCollection("blog");
+const pageTitle = "首页";
+const pageDescription = "这是我的 Astro 站点的首页。";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		 <nav>
-            <ul>
-                <li><a href="/">首页</a></li>
-                <li><a href="/about">关于</a></li>
-				<li><a href="/blog">博客</a></li>
-            </ul>
-        </nav>
-	  <h1>我的 Astro 站点</h1>
-	</body>
-</html>
+<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription}>
+  <h2>我超棒的博客副标题</h2>
+  <!-- <Greeting messages={["Hi", "Hello", "Howdy", "Hey there"]} /> -->
+  <Greeting client:load messages={["Hej", "Hallo", "Hola", "Habari"]} />
+  <h3>My posts</h3>
+  <ul>
+    {posts.map((post) => (
+      <li>
+        <a href={`/blog/post/${post.id}`}>{post.data.title}</a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BlogPost from "@/components/BlogPost.astro";
+
+type Post = {
+    frontmatter: { tags: string[]; title: string };
+    url: string;
+};
+
+export function getStaticPaths({ paginate }) {
+    const allPosts = Object.values(
+        import.meta.glob<Post>("@/pages/posts/*.md", { eager: true }),
+    );
+    const postsByTag = new Map<string, Post[]>();
+
+    for (const post of allPosts) {
+        for (const tag of post.frontmatter.tags) {
+            const taggedPosts = postsByTag.get(tag) ?? [];
+            taggedPosts.push(post);
+            postsByTag.set(tag, taggedPosts);
+        }
+    }
+
+    return [...postsByTag].flatMap(([tag, posts]) => {
+        const pages = paginate(posts, {
+            params: { tag },
+            pageSize: 2,
+        });
+        const firstPage = pages[0];
+
+        return firstPage
+            ? [
+                  ...pages,
+                  {
+                      ...firstPage,
+                      params: { ...firstPage.params, page: "1" },
+                  },
+              ]
+            : pages;
+    });
+}
+
+const { tag } = Astro.params;
+const { page } = Astro.props;
+---
+
+<BaseLayout pageTitle={tag}>
+    <p>包含「{tag}」标签的文章</p>
+    <ul>
+        {page.data.map((post: Post) => (
+            <BlogPost url={post.url} title={post.frontmatter.title} />
+        ))}
+    </ul>
+    <nav aria-label="分页">
+        {page.url.prev && <a href={page.url.prev}>上一页</a>}
+        <span>第 {page.currentPage} 页 / 共 {page.lastPage} 页</span>
+        {page.url.next && <a href={page.url.next}>下一页</a>}
+    </nav>
+</BaseLayout>

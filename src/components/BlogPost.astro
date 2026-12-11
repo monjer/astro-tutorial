@@ -1,0 +1,9 @@
+---
+const { title, url } = Astro.props;
+---
+<style>
+    li{
+        margin-bottom: 0.5rem;
+    }
+</style>
+<li><a href={url}>{title}</a></li>

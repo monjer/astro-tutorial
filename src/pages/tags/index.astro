@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+type Post = {
+  frontmatter: { tags: string[] };
+};
+
+const posts = Object.values(
+  import.meta.glob<Post>('@/pages/posts/*.md', { eager: true }),
+);
+const tagCounts = new Map<string, number>();
+
+for (const post of posts) {
+  for (const tag of post.frontmatter.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const tags = [...tagCounts].sort(([first], [second]) =>
+  first.localeCompare(second),
+);
+---
+
+<BaseLayout pageTitle="所有标签" pageDescription="浏览博客中的所有文章标签。">
+  <p>按主题浏览文章，当前共有 {tags.length} 个标签。</p>
+  <ul class="tag-list">
+    {tags.map(([tag, count]) => (
+      <li>
+        <a href={`/tags/${encodeURIComponent(tag)}/`}>
+          {tag}<span>{count} 篇</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    color: #0d0950;
+    text-decoration: none;
+  }
+
+  .tag-list a:hover,
+  .tag-list a:focus-visible {
+    background: #ff9776;
+  }
+
+  .tag-list span {
+    color: #475569;
+    font-size: 0.875rem;
+  }
+
+  .tag-list a:focus-visible {
+    outline: 3px solid #0d0950;
+    outline-offset: 3px;
+  }
+</style>
